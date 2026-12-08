@@ -132,7 +132,8 @@ html, body { margin: 0; padding: 0; height: 100%; width: 100%; background: var(-
 }
 .card-front { background: var(--white); border: 1px solid var(--line); border-top: 5px solid var(--yellow); }
 .card-back { background: var(--black); color: var(--white); transform: rotateY(180deg); }
-.card-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 2px; gap: 4px; }
+.card-header { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 2px; gap: 4px; }
+.card-header > span:last-child { white-space: nowrap; }
 .vtag { background: var(--black); color: var(--white); font-size: 0.6rem; padding: 2px 5px; border-radius: 7px; font-weight: 900; white-space: nowrap; margin-left: 3px; }
 .badge { background: var(--black); color: var(--yellow); font-size: 0.62rem; padding: 2px 6px; border-radius: 7px; font-weight: 900; white-space: nowrap; }
 .gtag { background: var(--gray-l); color: var(--black); font-size: 0.6rem; padding: 2px 6px; border-radius: 7px; font-weight: 700; white-space: nowrap; }
@@ -143,6 +144,8 @@ html, body { margin: 0; padding: 0; height: 100%; width: 100%; background: var(-
 .alt .tl { display: block; font-weight: 600; white-space: nowrap; }
 .card-front:has(.alt) .hint { display: none; }   /* 有兩種講法的卡片，位置讓予另一種講法 */
 .hint { font-size: 0.56rem; color: var(--muted); }
+/* 2026-12-09：卡片文字一律縮放塞入框內，不溢出（fitCards 依實際大小設 zoom） */
+.fit { width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; }
 .back-title { font-weight: 900; color: var(--yellow); font-size: 0.95rem; line-height: 1.2; }
 .back-tl { font-size: 0.75rem; color: var(--yellow); margin-bottom: 2px; line-height: 1.25; white-space: nowrap; }
 .gloss { font-size: clamp(0.95rem, 2vw, 1.15rem); font-weight: 900; line-height: 1.25; }
@@ -303,22 +306,40 @@ Object.keys(GNAME).forEach(g => {
         <div class="card-inner" id="card-${p.id}">
           <div class="card-front">
             <div class="card-header"><span class="badge">${String(p.id).padStart(2, '0')}</span><span><span class="gtag">${esc(GNAME[p.g])}</span>${p.v === 'B' ? '<span class="vtag">背面</span>' : ''}</span></div>
-            <div class="hanji">${esc(p.h)}</div>
+            <div class="fit"><div class="hanji">${esc(p.h)}</div>
             <div class="tailo tl">${esc(p.tl)}</div>
             ${p.h2 ? `<div class="alt"><b>${esc(p.h2)}</b> <span class="tl">${esc(p.tl2)}</span></div>` : ''}
-            <div class="hint">點擊卡片看華語</div>
+            <div class="hint">點擊卡片看華語</div></div>
           </div>
           <div class="card-back">
-            <div class="back-title">${esc(p.h)}${p.h2 ? '／' + esc(p.h2) : ''}</div>
+            <div class="fit"><div class="back-title">${esc(p.h)}${p.h2 ? '／' + esc(p.h2) : ''}</div>
             <div class="back-tl tl">${esc(p.tl)}${p.h2 ? '／' + esc(p.tl2) : ''}</div>
             <div class="gloss">${esc(p.zh)}</div>
-            ${p.note ? `<div class="back-meta">${esc(p.note)}</div>` : ''}
+            ${p.note ? `<div class="back-meta">${esc(p.note)}</div>` : ''}</div>
           </div>
         </div>
       </div>`).join('')}
     </div>`;
   sections.appendChild(sec);
 });
+
+/* 卡片文字不溢出：量 .fit 內容，超過卡片可用高度／寬度就用 zoom 縮小 */
+function fitFace(face) {
+  const fit = face.querySelector('.fit'); if (!fit || !face.clientHeight) return;
+  fit.style.zoom = 1;
+  const cs = getComputedStyle(face), hd = face.querySelector('.card-header');
+  if (hd) { hd.style.zoom = 1; if (hd.scrollWidth > hd.clientWidth) hd.style.zoom = Math.floor(hd.clientWidth / hd.scrollWidth * 100) / 100; }
+  const availH = face.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (hd ? hd.offsetHeight + parseFloat(getComputedStyle(hd).marginBottom) : 0);
+  const availW = face.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  let w = 0; fit.querySelectorAll(':scope > *').forEach(c => { w = Math.max(w, c.scrollWidth); });
+  const s = Math.min(1, availH / fit.scrollHeight, availW / Math.max(w, 1));
+  if (s < 1) fit.style.zoom = Math.floor(s * 100) / 100;
+}
+function fitCards() { document.querySelectorAll('.card-front, .card-back').forEach(fitFace); }
+const fitRO = new ResizeObserver(es => es.forEach(e => e.target.querySelectorAll('.card-front, .card-back').forEach(fitFace)));
+document.querySelectorAll('.card-container').forEach(c => fitRO.observe(c));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCards);
+window.addEventListener('load', fitCards);
 
 /* 發音：教育部整詞錄音優先；辭典未收（胳耳空、手下節）才用 snd-plus 依講義臺羅組音 */
 const player = new Audio();
@@ -530,7 +551,7 @@ document.addEventListener('keydown', e => {
 /* 下載鈕：先預覽（不進入全螢幕），再按「下載 PDF」。Chrome／Edge 電腦版開「另存新檔」並預設桌面，其他瀏覽器用一般下載。
    © 2026 詹宗龍（臺中明道中學） */
 (() => {
-  const DOCS = [{"tab": "學思達講義", "title": "學思達講義《人體外觀圖》", "img": "handout.webp?v=e5a4485c", "pdf": "handout.pdf?v=1f7e5367", "name": "詹宗龍-人體外觀圖-學思達講義.pdf"}, {"tab": "A3 海報", "title": "A3 橫式海報《人體外觀圖》", "img": "poster.webp?v=32b13d66", "pdf": "poster.pdf?v=66ee9d44", "name": "詹宗龍-人體外觀圖A3.pdf"}];
+  const DOCS = [{"tab": "學思達講義", "title": "學思達講義《人體外觀圖》", "img": "handout.webp?v=e5a4485c", "pdf": "handout.pdf?v=1f7e5367", "name": "詹宗龍-人體外觀圖-學思達講義.pdf"}, {"tab": "A3 海報", "title": "A3 橫式海報《人體外觀圖》", "img": "poster.webp?v=32b13d66", "pdf": "poster.pdf?v=36c7f5d2", "name": "詹宗龍-人體外觀圖A3.pdf"}];
   const d = document, $ = id => d.getElementById(id);
   const ov = d.createElement('div');
   ov.id = 'thk'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '下載');
