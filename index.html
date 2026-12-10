@@ -565,7 +565,7 @@ document.addEventListener('keydown', e => {
 /* 下載鈕：先預覽（不進入全螢幕），再按「下載 PDF」。Chrome／Edge 電腦版開「另存新檔」並預設桌面，其他瀏覽器用一般下載。
    © 2026 詹宗龍（臺中明道中學） */
 (() => {
-  const DOCS = [{"tab": "學思達講義", "title": "學思達講義《人體外觀圖》", "img": "handout.webp?v=e5a4485c", "pdf": "handout.pdf?v=82ff8822", "name": "詹宗龍-人體外觀圖-學思達講義.pdf"}, {"tab": "器官情境題", "title": "學思達講義《人體內部器官（情境題）》", "img": "handout_organ.webp?v=9659c881", "pdf": "handout_organ.pdf?v=c5b02351", "name": "詹宗龍-人體內部器官-情境題講義.pdf"}, {"tab": "A3 海報", "title": "A3 橫式海報《人體外觀圖》", "img": "poster.webp?v=32b13d66", "pdf": "poster.pdf?v=242053d9", "name": "詹宗龍-人體外觀圖A3.pdf"}, {"tab": "A3 器官手指", "title": "A3 橫式海報《人體器官・手指》", "img": "poster_organ.webp?v=3acd2cf0", "pdf": "poster_organ.pdf?v=050af13f", "name": "詹宗龍-人體器官手指A3.pdf"}];
+  const DOCS = [{"tab": "學思達講義", "title": "學思達講義《人體外觀圖》", "img": "handout.webp?v=e5a4485c", "pdf": "handout.pdf?v=82ff8822", "name": "詹宗龍-人體外觀圖-學思達講義.pdf"}, {"tab": "器官情境題", "title": "學思達講義《人體內部器官（情境題）》", "img": "handout_organ.webp?v=9659c881", "pdf": "handout_organ.pdf?v=c5b02351", "name": "詹宗龍-人體內部器官-情境題講義.pdf"}, {"tab": "A3 海報", "title": "A3 橫式海報《人體外觀圖》", "img": "poster.webp?v=ce0f9827", "pdf": "poster.pdf?v=ed426aaf", "name": "詹宗龍-人體外觀圖A3.pdf"}, {"tab": "A3 器官手指", "title": "A3 橫式海報《人體器官・手指》", "img": "poster_organ.webp?v=e8f864c6", "pdf": "poster_organ.pdf?v=1826226a", "name": "詹宗龍-人體器官手指A3.pdf"}];
   const d = document, $ = id => d.getElementById(id);
   const ov = d.createElement('div');
   ov.id = 'thk'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '下載');
