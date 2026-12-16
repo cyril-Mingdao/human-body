@@ -227,6 +227,7 @@ html, body { margin: 0; padding: 0; height: 100%; width: 100%; background: var(-
 #thk .thk-bar,#thk .thk-note{flex:0 0 auto}   /* 大圖時不可被壓扁 */
 #thk .thk-note{color:#bbb;font-size:clamp(11px,1.8vmin,15px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){#thk .thk-ttl{display:none}#thk .thk-tabs{flex:1 1 auto}#thk .thk-tab{padding:.35em .6em}#thk .thk-dl{padding:.45em .7em}}
+@media (max-width:560px){#thk .thk-tab .tl{display:none}}   /* 手機省略「講義」兩字，小組／個人一定留著 */
 @media (max-width:480px){#thk .thk-bar,#thk .thk-tabs{gap:4px}#thk .thk-tab,#thk .thk-dl{font-size:12px}#thk .thk-tab{padding:.35em .45em;border-width:1.5px}#thk .thk-dl{padding:.45em .6em;margin-left:auto}#thk .thk-dl .dw{display:none}}
 @media (max-width:560px){#thk .thk-bar:has(.thk-tab:nth-child(4)){flex-wrap:wrap}#thk .thk-bar:has(.thk-tab:nth-child(4)) .thk-tabs{order:3;flex:1 0 100%}#thk .thk-tab:nth-child(4),#thk .thk-tab:has(~.thk-tab:nth-child(4)){flex:1 1 auto;text-align:center}#thk .thk-bar:has(.thk-tab:nth-child(4)) .thk-dl{margin-left:auto}}   /* 四個以上分頁：手機分頁自成一列 */
 </style></head>
@@ -573,7 +574,7 @@ document.addEventListener('keydown', e => {
 /* 下載鈕：先預覽（不進入全螢幕），再按「下載 PDF」。Chrome／Edge 電腦版開「另存新檔」並預設桌面，其他瀏覽器用一般下載。
    © 2026 詹宗龍（臺中明道中學） */
 (() => {
-  const DOCS = [{"tab": "學思達講義(個人)", "title": "學思達講義(個人)《人體部位圖鑑》", "img": ["handout-1.webp?v=ec433dcd", "handout-2.webp?v=e8d60033"], "pdf": "handout.pdf?v=66b888d3", "name": "詹宗龍-人體部位圖鑑-學思達講義(個人).pdf", "wide": true}, {"tab": "器官情境題", "title": "學思達講義《人體內部器官（情境題）》", "img": "handout_organ.webp?v=9659c881", "pdf": "handout_organ.pdf?v=c5b02351", "name": "詹宗龍-人體內部器官-情境題講義.pdf"}, {"tab": "A3 海報", "title": "A3 橫式海報《人體外觀圖》", "img": "poster.webp?v=ce0f9827", "pdf": "poster.pdf?v=902dd767", "name": "詹宗龍-人體外觀圖A3.pdf"}, {"tab": "A3 器官手指", "title": "A3 橫式海報《人體器官・手指》", "img": "poster_organ.webp?v=e8f864c6", "pdf": "poster_organ.pdf?v=b75efa2f", "name": "詹宗龍-人體器官手指A3.pdf"}], LINKS = [];
+  const DOCS = [{"tab": "學思達講義(個人)", "title": "學思達講義(個人)《人體部位圖鑑》", "img": ["handout-1.webp?v=ec433dcd", "handout-2.webp?v=e8d60033"], "pdf": "handout.pdf?v=66b888d3", "name": "詹宗龍-人體部位圖鑑-學思達講義(個人).pdf", "wide": true}, {"tab": "器官情境題", "title": "學思達講義(個人)《器官情境題》", "img": ["handout_organ-1.webp?v=69bf9136", "handout_organ-2.webp?v=e3d60d9a"], "pdf": "handout_organ.pdf?v=ed3268a2", "name": "詹宗龍-器官情境題-學思達講義(個人).pdf", "wide": true}, {"tab": "A3 海報", "title": "A3 橫式海報《人體外觀圖》", "img": "poster.webp?v=ce0f9827", "pdf": "poster.pdf?v=8c183353", "name": "詹宗龍-人體外觀圖A3.pdf"}, {"tab": "A3 器官手指", "title": "A3 橫式海報《人體器官・手指》", "img": "poster_organ.webp?v=e8f864c6", "pdf": "poster_organ.pdf?v=bea58139", "name": "詹宗龍-人體器官手指A3.pdf"}], LINKS = [];
   const d = document, $ = id => d.getElementById(id);
   const ov = d.createElement('div');
   ov.id = 'thk'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '下載');
